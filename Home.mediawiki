@@ -6,7 +6,35 @@ function fancyAlert(arg) {
   }
 }
 ```
-<issueManagement>
-	  <system>JIRA</system>
-	  <url>http://github.com/displuang/browse/MRUNIT</url>
-</issueManagement>
+public static SamlAssertion CreateX509Assertion(X509Certificate2 cert)
+{
+    List<string> confirmationMethods = new List<string>(1);
+    confirmationMethods.Add("urn:oasis:names:tc:SAML:1.0:cm:bearer");
+
+    SamlSubject samlSubject = new SamlSubject("urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified", null, "admin", confirmationMethods, null, null);
+    SamlAuthenticationStatement samlAuthenticationStatement = new SamlAuthenticationStatement(samlSubject, "urn:oasis:names:tc:SAML:1.0:am:password", DateTime.Now, null, null, null);
+
+    List<SamlStatement> samlSubjectStatements = new List<SamlStatement>();
+    samlSubjectStatements.Add(samlAuthenticationStatement);
+
+    DateTime issueInstant = DateTime.UtcNow;
+    SamlAssertion samlAssertion = new SamlAssertion("SAML-9KTXIL9ap20ntAzPdjYdEg22", "www.site.com",
+            issueInstant,
+            new SamlConditions(issueInstant, issueInstant + new TimeSpan(0, 5, 0)),
+            null,
+            samlSubjectStatements
+            );
+
+    SecurityKeyIdentifier ski = new SecurityKeyIdentifier();
+
+    // Here is the problem!!!
+    X509RawDataKeyIdentifierClause secClause = new X509RawDataKeyIdentifierClause(cert);
+    X509IssuerSerialKeyIdentifierClause x509Clause = new X509IssuerSerialKeyIdentifierClause(cert);
+    ski.Add(secClause);
+    ski.Add(x509Clause);
+
+    X509AsymmetricSecurityKey signingKey = new X509AsymmetricSecurityKey(cert);
+    samlAssertion.SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.RsaSha1Signature, SecurityAlgorithms.Sha1Digest, ski);
+
+    return samlAssertion;
+}
