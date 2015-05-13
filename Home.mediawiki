@@ -6,3 +6,7 @@ function fancyAlert(arg) {
   }
 }
 ```
+<issueManagement>
+	  <system>JIRA</system>
+	  <url>http://github.com/displuang/browse/MRUNIT</url>
+</issueManagement>
